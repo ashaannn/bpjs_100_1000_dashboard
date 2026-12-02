@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDX BPJS Screener | Dashboard Tabel, Grafik Lilin Harian &amp; Jual-Beli Rp100 – Rp500</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #2b384e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #162447 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 20px 48px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .badge-top {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+      color: var(--blue); background: var(--blue-bg); border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+    .meta-box {
+      text-align: right; font-size: 13px; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px;
+    }
+    .meta-box strong { color: var(--text); display: block; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 20px;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .panel h2 { font-size: 16px; font-weight: 700; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 20px;
+    }
+    .control-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-filter, .btn-ticker, .btn-tf {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-tf { padding: 5px 11px; font-size: 12px; }
+    .btn-filter.active, .btn-filter:hover,
+    .btn-ticker.active, .btn-ticker:hover,
+    .btn-tf.active, .btn-tf:hover {
+      background: var(--blue-bg); color: var(--blue); border-color: rgba(56, 189, 248, 0.45);
+    }
+    .input-box {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; outline: none;
+    }
+    .input-box:focus { border-color: var(--blue); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 960px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-meta {
+      display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted);
+      background: var(--surface-2); padding: 10px 14px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .chart-meta strong { color: var(--text); }
+    .chart-wrap {
+      position: relative; width: 100%; background: #0d1526; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px;
+    }
+    canvas#candleCanvas, canvas#buySellCanvas { width: 100%; height: 330px; display: block; cursor: crosshair; }
+    .chart-tooltip {
+      position: absolute; pointer-events: none; display: none;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 11px; font-size: 12px; color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 10; min-width: 165px;
+    }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle;
+    }
+
+    /* TradingView Advanced Chart Widget */
+    .tv-widget-shell {
+      position: relative;
+      width: 100%;
+      height: 640px;
+      min-height: 600px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .tv-widget-shell .tradingview-widget-container,
+    .tv-widget-shell .tradingview-widget-container__widget {
+      width: 100%;
+      height: 100%;
+      min-height: 600px;
+    }
+    .tv-study-pills {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--muted);
+    }
+    .tv-study-pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; color: var(--muted);
+    }
+    .tv-study-pill strong { color: var(--text); }
+
+    /* Buy/Sell Dominance Bar */
+    .dominance-box {
+      background: var(--surface-2); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;
+    }
+    .dom-labels {
+      display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 6px;
+    }
+    .dom-bar {
+      height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--red);
+    }
+    .dom-buy { background: var(--green); height: 100%; transition: width 0.25s ease; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
+    tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.07); }
+    tbody tr.selected-row { background: rgba(56, 189, 248, 0.13); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .status-layak { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+    .status-pantau { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+    .chg-pos, .c-green { color: var(--green); font-weight: 700; }
+    .chg-neg, .c-red { color: var(--red); font-weight: 700; }
+    .c-blue { color: var(--blue); font-weight: 700; }
+
+    .sim-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    .sim-field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .sim-field select, .sim-field input { width: 100%; }
+    .sim-result {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: var(--surface-2); display: flex; flex-wrap: wrap; gap: 20px; font-size: 13.5px;
+    }
+
+    .footer-note {
+      font-size: 12.5px; color: var(--muted); background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    }
+    .footer-note ul { margin-left: 18px; margin-top: 6px; }
+
+    /* Sumber Data Panel */
+    .source-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-top: 10px;
+    }
+    .source-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .source-card:hover, .source-card.active {
+      border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.1);
+    }
+    .source-title { font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+    .source-tag { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--blue-bg); color: var(--blue); }
+    .source-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .source-pill {
+      display: inline-block; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text); margin: 1px 2px 1px 0; white-space: nowrap;
+    }
+    .note-cell { min-width: 260px; max-width: 340px; font-size: 12px; line-height: 1.45; color: var(--text); }
+    .note-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+      margin-bottom: 4px; letter-spacing: 0.2px;
+    }
+    .note-up { background: var(--green-bg); color: var(--green); }
+    .note-down { background: var(--red-bg); color: var(--red); }
+    .note-flat { background: var(--amber-bg); color: var(--amber); }
+
+    /* Real-time 30 Detik & Alarm */
+    .live-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 16px; margin-bottom: 16px; font-size: 13px;
+    }
+    .live-status { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .pulse-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulse 1.8s infinite;
+    }
+    .pulse-dot.paused { background: var(--amber); animation: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .alarm-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.16); color: #fecaca;
+    }
+    .alarm-banner.profit {
+      border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.16); color: #a7f3d0;
+    }
+    .alarm-banner.show { display: flex; }
+    .btn-sm {
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .btn-sm:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-sm.danger { border-color: rgba(239,68,68,0.45); color: var(--red); background: var(--red-bg); }
+    .btn-sm.primary { border-color: rgba(56,189,248,0.45); color: var(--blue); background: var(--blue-bg); }
+    .alarm-log {
+      margin-top: 12px; max-height: 120px; overflow-y: auto; font-size: 12px; color: var(--muted);
+      background: #0d1526; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    }
+    .alarm-log div { padding: 3px 0; border-bottom: 1px dashed rgba(148,163,184,0.15); }
+    .alarm-log div:last-child { border-bottom: none; }
+
+    /* Analisis Fundamental & Teknikal */
+    .analysis-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 960px) {
+      .analysis-grid { grid-template-columns: 1fr; }
+    }
+    .metric-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .metric-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric-val { font-size: 17px; font-weight: 700; margin-top: 3px; }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .insight-box {
+      background: #0d1526; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+    }
+    .sr-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
+    .sr-labels {
+      display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 8px;
+    }
+    .sr-track {
+      position: relative; height: 10px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(16,185,129,0.35) 0%, rgba(56,189,248,0.25) 50%, rgba(239,68,68,0.35) 100%);
+      border: 1px solid var(--border);
+    }
+    .sr-marker {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 14px; height: 14px; border-radius: 50%; background: var(--blue);
+      border: 2px solid #fff; box-shadow: 0 0 8px rgba(56,189,248,0.8);
+      transition: left 0.25s ease;
+    }
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 0; }
+    .mini-table th, .mini-table td { padding: 8px 9px; border-bottom: 1px solid var(--border); }
+    .mini-table th { font-size: 10.5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge-top">IDX BPJS (Beli Pagi Jual Sore) • Mandiri Sekuritas • Stockbit • Bibit • Bahana Sekuritas</div>
+        <h1>Dashboard Saham Rekomendasi Pagi Ini (Potensi Naik Sore)</h1>
+        <p class="subtitle">Disaring dari <code>idx_bpjs_screener.py</code> &amp; agregasi data Mandiri Sekuritas, Stockbit, Bibit, Bahana Sekuritas — update real-time tiap 30 detik</p>
+      </div>
+      <div class="meta-box">
+        <strong id="clockWib">Rabu, 2 Desember 2026 • Sesi I</strong>
+        <span>Target Realisasi: Sesi II (15:30 – 15:49 WIB)</span>
+      </div>
+    </header>
+
+    <!-- REAL-TIME 30 DETIK BAR -->
+    <section class="live-bar">
+      <div class="live-status">
+        <span class="pulse-dot" id="liveDot"></span>
+        <span id="liveLabel">Live Update Otomatis: <strong>30 dtk</strong></span>
+        <span style="color:var(--muted);font-weight:400" id="lastUpdateText">(Terakhir diperbarui: baru saja)</span>
+      </div>
+      <div class="control-group">
+        <button class="btn-sm primary" onclick="triggerTick(true)">Update Sekarang</button>
+        <button class="btn-sm" id="btnToggleLive" onclick="toggleLive()">Jeda Auto-Update</button>
+        <button class="btn-sm" id="btnSoundToggle" onclick="toggleSound()">Suara Alarm: ON</button>
+        <button class="btn-sm" onclick="testAlarmSound()">Tes Alarm</button>
+      </div>
+    </section>
+
+    <!-- BANNER ALARM AKTIF -->
+    <div class="alarm-banner" id="alarmBanner">
+      <span id="alarmBannerText"></span>
+      <button class="btn-sm" onclick="dismissBanner()">Tutup Peringatan</button>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Emiten Lolos Filter</div>
+        <div class="kpi-val">4 Saham</div>
+        <div class="kpi-sub">Rentang harga Rp100 – Rp500</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Skor BPJS Tertinggi</div>
+        <div class="kpi-val c-green">TOBA (85.7)</div>
+        <div class="kpi-sub">Diikuti BULL (82.0), SCMA (79.5), BUMI (70.0)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Sumber Data Aktif</div>
+        <div class="kpi-val c-blue">6 Platform</div>
+        <div class="kpi-sub">Mandiri, Stockbit, Bibit, Bahana, BRIDS, Bareksa</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Likuiditas (RVOL)</div>
+        <div class="kpi-val">1.24x – 1.45x</div>
+        <div class="kpi-sub">Volume pagi di atas rata-rata 5 hari</div>
+      </div>
+    </section>
+
+    <!-- PANEL SUMBER PENGAMBILAN DATA -->
+    <section class="panel">
+      <div class="panel-head" style="margin-bottom:6px">
+        <h2>Sumber Pengambilan Data &amp; Konsensus Riset</h2>
+        <button class="btn-tf active" id="btnAllSource" onclick="setSource('ALL')">Tampilkan Semua Sumber</button>
+      </div>
+      <div class="source-grid" id="sourceGrid">
+        <div class="source-card" data-source="Mandiri Sekuritas" onclick="setSource('Mandiri Sekuritas')">
+          <div class="source-title">Mandiri Sekuritas <span class="source-tag">MOST</span></div>
+          <div class="source-desc">Morning briefing, technical breakout &amp; momentum intraday Sesi I.</div>
+        </div>
+        <div class="source-card" data-source="Stockbit" onclick="setSource('Stockbit')">
+          <div class="source-title">Stockbit <span class="source-tag">Order Flow</span></div>
+          <div class="source-desc">HAKA/HAKI volume, Foreign Net Buy/Sell &amp; sentimen stream.</div>
+        </div>
+        <div class="source-card" data-source="Bibit" onclick="setSource('Bibit')">
+          <div class="source-title">Bibit <span class="source-tag">Fundamental</span></div>
+          <div class="source-desc">Screening kesehatan fundamental, valuasi &amp; katalis kinerja 9M26.</div>
+        </div>
+        <div class="source-card" data-source="Bahana Sekuritas" onclick="setSource('Bahana Sekuritas')">
+          <div class="source-title">Bahana Sekuritas <span class="source-tag">DXtrade</span></div>
+          <div class="source-desc">Daily trading idea, area Support/Resistance &amp; target sore.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="control-group">
+        <button class="btn-filter active" data-filter="ALL">Semua (4)</button>
+        <button class="btn-filter" data-filter="LAYAK BPJS">Layak BPJS (3)</button>
+        <button class="btn-filter" data-filter="PANTAU / SPEC BUY">Pantau / Spec Buy (1)</button>
+      </div>
+      <div class="control-group">
+        <input type="text" id="searchInput" class="input-box" placeholder="Cari kode saham (mis. SCMA)..." />
+        <select id="sortSelect" class="input-box">
+          <option value="score">Urutkan: Skor BPJS Tertinggi</option>
+          <option value="price_asc">Urutkan: Harga Termurah</option>
+          <option value="upside">Urutkan: Potensi Upside TP2</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- PANEL TABEL -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Tabel Saham Rekomendasi BPJS (Rp100 – Rp500)</h2>
+        <div class="control-group" id="tickerTabs"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Emiten</th>
+              <th>Nama Perusahaan</th>
+              <th>Harga Pagi</th>
+              <th>Harian</th>
+              <th>1 Minggu</th>
+              <th>RVOL</th>
+              <th>Skor BPJS</th>
+              <th>Status</th>
+              <th>Area Beli Pagi</th>
+              <th>Target Sore (TP1 / TP2)</th>
+              <th>Stop Loss</th>
+              <th>R:R</th>
+              <th>Sumber Data</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL GRAFIK LILIN & GRAFIK JUAL-BELI -->
+    <div class="charts-grid">
+      <!-- KIRI: GRAFIK LILIN HARIAN / INTRADAY -->
+      <section class="panel" style="margin-bottom:0">
+        <div class="panel-head">
+          <h2>Grafik Lilin — <span id="chartTitleTicker" class="c-blue">TOBA</span></h2>
+          <div class="control-group">
+            <button class="btn-tf active" data-tf="daily" onclick="setTimeframe('daily')">Harian (1D)</button>
+            <button class="btn-tf" data-tf="intraday" onclick="setTimeframe('intraday')">Intraday Pagi</button>
+          </div>
+        </div>
+
+        <div class="chart-meta" id="chartMeta"></div>
+
+        <div class="chart-wrap">
+          <canvas id="candleCanvas"></canvas>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#10b981"></span>Lilin Naik</span>
+          <span><span class="legend-dot" style="background:#ef4444"></span>Lilin Turun</span>
+          <span><span class="legend-dot" style="background:#10b981;border-radius:50%"></span>TP2 (Sore)</span>
+          <span><span class="legend-dot" style="background:#38bdf8;border-radius:50%"></span>TP1</span>
+          <span><span class="legend-dot" style="background:#ef4444;border-radius:50%"></span>Stop Loss</span>
+        </div>
+      </section>
+
+      <!-- KANAN: GRAFIK JUAL & BELI -->
+      <section class="panel" style="margin-bottom:0">
+        <div class="panel-head">
+          <h2>Grafik Jual &amp; Beli — <span id="bsTitleTicker" class="c-blue">TOBA</span></h2>
+          <span style="font-size:12px;color:var(--muted)" id="bsUnitLabel">Volume (Juta Lembar)</span>
+        </div>
+
+        <div class="dominance-box">
+          <div class="dom-labels">
+            <span class="c-green" id="domBuyLabel">Beli (HAKA): 62%</span>
+            <span id="domNetLabel" style="color:var(--text)">Net: +6.8M</span>
+            <span class="c-red" id="domSellLabel">Jual (HAKI): 38%</span>
+          </div>
+          <div class="dom-bar">
+            <div class="dom-buy" id="domBuyBar" style="width:62%"></div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="buySellCanvas"></canvas>
+          <div class="chart-tooltip" id="bsTooltip"></div>
+        </div>
+
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#10b981"></span>Volume Beli (Akumulasi)</span>
+          <span><span class="legend-dot" style="background:#ef4444"></span>Volume Jual (Distribusi)</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL ANALISIS FUNDAMENTAL & ANALISIS TEKNIKAL -->
+    <div class="analysis-grid">
+      <!-- KIRI: ANALISIS FUNDAMENTAL -->
+      <section class="panel" style="margin-bottom:0">
+        <div class="panel-head" style="margin-bottom:8px">
+          <div>
+            <h2>Analisis Fundamental — <span id="fundTitleTicker" class="c-blue">TOBA</span></h2>
+            <p class="subtitle" style="margin-top:2px;font-size:12px">Menentukan <strong>Apa yang Dibeli</strong> melalui kesehatan laporan keuangan &amp; valuasi</p>
+          </div>
+          <span class="status-pill status-layak" id="fundStatusBadge">SEHAT • LAYAK KOLEKSI</span>
+        </div>
+
+        <div class="metric-grid" id="fundMetricsGrid"></div>
+
+        <div class="insight-box" id="fundInsightBox"></div>
+
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Emiten</th>
+                <th>Rev YoY</th>
+                <th>Laba YoY</th>
+                <th>DER</th>
+                <th>PER</th>
+                <th>PBV</th>
+                <th>Kesimpulan</th>
+              </tr>
+            </thead>
+            <tbody id="fundCompareBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- KANAN: ANALISIS TEKNIKAL -->
+      <section class="panel" style="margin-bottom:0">
+        <div class="panel-head" style="margin-bottom:8px">
+          <div>
+            <h2>Analisis Teknikal — <span id="techTitleTicker" class="c-blue">TOBA</span></h2>
+            <p class="subtitle" style="margin-top:2px;font-size:12px">Menentukan <strong>Kapan Beli &amp; Jual</strong> dari tren, Support/Resistance &amp; volume</p>
+          </div>
+          <span class="status-pill status-layak" id="techTrendBadge">UPTREND</span>
+        </div>
+
+        <div class="metric-grid" id="techMetricsGrid"></div>
+
+        <div class="sr-box">
+          <div class="sr-labels">
+            <span class="c-green" id="srSupportLabel">Support (Batas Bawah): Rp384</span>
+            <span class="c-blue" id="srLiveLabel">Live: Rp398</span>
+            <span class="c-red" id="srResistLabel">Resistance (Batas Atas): Rp412</span>
+          </div>
+          <div class="sr-track">
+            <div class="sr-marker" id="srMarker" style="left:50%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px" id="srZoneHint"></div>
+        </div>
+
+        <div class="insight-box" style="margin-bottom:0" id="techInsightBox"></div>
+      </section>
+    </div>
+
+    <!-- PANEL ANALISIS SAHAM: TRADINGVIEW ADVANCED REAL-TIME CHART -->
+    <section class="panel" id="tradingviewSection">
+      <div class="panel-head">
+        <div>
+          <h2>Analisis Saham Interaktif — TradingView Real-Time Chart</h2>
+          <p class="subtitle" style="margin-top:2px;font-size:12px">
+            Grafik Candlestick interaktif lengkap dengan pencarian simbol, perbandingan saham, gambar Support/Resistance, Volume, EMA (20 &amp; 50), dan RSI (14).
+          </p>
+        </div>
+        <div class="control-group" id="tvQuickSymbols">
+          <button type="button" class="btn-tf active" data-tv-symbol="NASDAQ:AAPL" onclick="setTradingViewSymbol('NASDAQ:AAPL')">AAPL</button>
+          <button type="button" class="btn-tf" data-tv-symbol="NASDAQ:NVDA" onclick="setTradingViewSymbol('NASDAQ:NVDA')">NVDA</button>
+          <button type="button" class="btn-tf" data-tv-symbol="NASDAQ:MSFT" onclick="setTradingViewSymbol('NASDAQ:MSFT')">MSFT</button>
+          <button type="button" class="btn-tf" data-tv-symbol="IDX:BBCA" onclick="setTradingViewSymbol('IDX:BBCA')">IDX:BBCA</button>
+          <button type="button" class="btn-tf" data-tv-symbol="IDX:TOBA" onclick="setTradingViewSymbol('IDX:TOBA')">IDX:TOBA</button>
+        </div>
+      </div>
+
+      <div class="tv-widget-shell">
+        <div class="tradingview-widget-container" id="tvWidgetContainer"></div>
+      </div>
+
+      <div class="tv-study-pills">
+        <span class="tv-study-pill">Default: <strong>NASDAQ:AAPL</strong> (Pencarian &amp; Compare aktif)</span>
+        <span class="tv-study-pill">Timeframe: <strong>1D (Harian)</strong></span>
+        <span class="tv-study-pill">Indikator: <strong>Volume • EMA 20 • EMA 50 • RSI 14</strong></span>
+        <span class="tv-study-pill">Toolbar Gambar: <strong>Aktif (Kiri)</strong></span>
+      </div>
+    </section>
+
+    <!-- PANEL SIMULASI -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Simulasi Modal &amp; Estimasi Cuan Sore</h2>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-field">
+          <label for="simTicker">Pilih Saham</label>
+          <select id="simTicker" class="input-box"></select>
+        </div>
+        <div class="sim-field">
+          <label for="simLots">Jumlah Lot (1 Lot = 100 lembar)</label>
+          <input type="number" id="simLots" class="input-box" value="100" min="1" step="10" />
+        </div>
+      </div>
+      <div class="sim-result" id="simResult"></div>
+    </section>
+
+    <!-- PANEL PORTOFOLIO & ALARM SAHAM YANG SUDAH DIBELI -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Portofolio, Rekomendasi &amp; Alarm Saham yang Sudah Dibeli</h2>
+        <button class="btn-sm primary" onclick="requestNotifyPermission()">Aktifkan Notifikasi Browser</button>
+      </div>
+      <div class="sim-grid" style="margin-bottom:14px">
+        <div class="sim-field">
+          <label for="buyTicker">Saham Dibeli</label>
+          <select id="buyTicker" class="input-box" onchange="prefillBuyLevels()"></select>
+        </div>
+        <div class="sim-field">
+          <label for="buyPrice">Harga Beli (Rp)</label>
+          <input type="number" id="buyPrice" class="input-box" min="50" />
+        </div>
+        <div class="sim-field">
+          <label for="buyLots">Lot</label>
+          <input type="number" id="buyLots" class="input-box" value="50" min="1" />
+        </div>
+        <div class="sim-field">
+          <label for="buyTp">Target Alarm TP (Rp)</label>
+          <input type="number" id="buyTp" class="input-box" min="50" />
+        </div>
+        <div class="sim-field">
+          <label for="buySl">Alarm Stop Loss (Rp)</label>
+          <input type="number" id="buySl" class="input-box" min="50" />
+        </div>
+        <div class="sim-field">
+          <button class="btn-filter active" style="width:100%" onclick="addPosition()">+ Tambah Posisi</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Emiten</th>
+              <th>Lot</th>
+              <th>Harga Beli</th>
+              <th>Harga Live</th>
+              <th>P/L (Rp &amp; %)</th>
+              <th>Alarm TP / SL</th>
+              <th>Rekomendasi Aksi</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="portfolioBody"></tbody>
+        </table>
+      </div>
+
+      <div class="alarm-log" id="alarmLog">
+        <div>Belum ada alarm terpicu. Sistem memantau harga setiap 30 detik.</div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <strong>Catatan Eksekusi &amp; Sumber Data:</strong>
+      <ul>
+        <li><strong>Grafik Lilin Harian &amp; Jual-Beli:</strong> Lilin harian menampilkan pergerakan 10 hari bursa terakhir (hingga 2 Des 2026 pagi) beserta opsi tampilan Intraday Pagi &amp; estimasi tekanan Beli (HAKA) vs Jual (HAKI) berdasarkan aksi harga &amp; RVOL.</li>
+        <li><strong>Mode Live Yahoo Finance:</strong> Jalankan <code>python idx_bpjs_screener.py --min-price 100 --max-price 500</code> saat Python tersedia untuk menarik data pasar real-time (<code>*.JK</code>).</li>
+        <li><strong>Aturan BPJS:</strong> Hindari mengejar saham yang gap up &gt; 2,5% saat pembukaan. Pantau kekuatan harga di atas VWAP Sesi I, lalu realisasikan profit bertahap di TP1/TP2 sebelum penutupan Sesi II (15:30–15:49 WIB).</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const stocks = [
+      {
+        ticker: "TOBA",
+        name: "TBS Energi Utama Tbk",
+        price: 398,
+        dailyPct: 1.02,
+        weeklyPct: 6.42,
+        rvol: 1.24,
+        score: 85.7,
+        status: "LAYAK BPJS",
+        entry: "390 – 402",
+        tp1: 412,
+        tp2: 424,
+        sl: 382,
+        rr: "1:1.62",
+        brokers: "Bareksa, Mandiri Sekuritas, Stockbit, Bibit",
+        sources: ["Mandiri Sekuritas", "Stockbit", "Bibit", "Bareksa"],
+        fundamental: {
+          revGrowth: 14.8,
+          netProfitGrowth: 22.4,
+          der: 0.78,
+          eps: 38.2,
+          bvps: 468.0,
+          roe: 11.2,
+          verdict: "SEHAT • LAYAK KOLEKSI",
+          verdictCls: "status-layak",
+          summary: "Pertumbuhan laba bersih +22.4% YoY ditopang efisiensi biaya energi & transisi EBT. DER 0.78x masih sehat (<1.0x) dan PBV di bawah 1.0x menandakan valuasi masih terdiskon."
+        },
+        technical: {
+          s2: 374,
+          s1: 388,
+          r1: 412,
+          r2: 424,
+          avgVol5d: 23.0,
+          maNote: "Harga bertahan di atas MA-5 (Rp390) & MA-20 (Rp372)"
+        },
+        dailyCandles: [
+          { date: "19 Nov", o: 358, h: 364, l: 354, c: 362, v: 15.1, buy: 9.2, sell: 5.9 },
+          { date: "20 Nov", o: 362, h: 368, l: 360, c: 366, v: 16.4, buy: 9.8, sell: 6.6 },
+          { date: "21 Nov", o: 366, h: 372, l: 364, c: 368, v: 17.0, buy: 9.5, sell: 7.5 },
+          { date: "24 Nov", o: 368, h: 372, l: 365, c: 370, v: 16.8, buy: 9.6, sell: 7.2 },
+          { date: "25 Nov", o: 370, h: 376, l: 368, c: 374, v: 18.2, buy: 11.4, sell: 6.8 },
+          { date: "26 Nov", o: 374, h: 382, l: 372, c: 380, v: 21.0, buy: 13.5, sell: 7.5 },
+          { date: "27 Nov", o: 380, h: 388, l: 378, c: 386, v: 23.4, buy: 15.0, sell: 8.4 },
+          { date: "30 Nov", o: 386, h: 394, l: 384, c: 392, v: 24.8, buy: 15.6, sell: 9.2 },
+          { date: "01 Des", o: 392, h: 398, l: 390, c: 394, v: 27.6, buy: 16.8, sell: 10.8 },
+          { date: "02 Des*", o: 396, h: 402, l: 390, c: 398, v: 28.5, buy: 17.9, sell: 10.6 }
+        ],
+        intradayCandles: [
+          { date: "09:00", o: 396, h: 398, l: 392, c: 394, v: 6.2, buy: 3.4, sell: 2.8 },
+          { date: "09:30", o: 394, h: 396, l: 390, c: 392, v: 5.8, buy: 3.1, sell: 2.7 },
+          { date: "10:00", o: 392, h: 398, l: 392, c: 396, v: 6.5, buy: 4.4, sell: 2.1 },
+          { date: "10:30", o: 396, h: 402, l: 395, c: 400, v: 5.9, buy: 4.2, sell: 1.7 },
+          { date: "11:00", o: 400, h: 402, l: 397, c: 398, v: 4.1, buy: 2.8, sell: 1.3 }
+        ]
+      },
+      {
+        ticker: "BULL",
+        name: "Buana Lintas Lautan Tbk",
+        price: 256,
+        dailyPct: 2.40,
+        weeklyPct: 14.29,
+        rvol: 1.32,
+        score: 82.0,
+        status: "LAYAK BPJS",
+        entry: "250 – 258",
+        tp1: 274,
+        tp2: 284,
+        sl: 244,
+        rr: "1:2.33",
+        brokers: "BRI Danareksa, Bahana Sekuritas, Stockbit, Bibit",
+        sources: ["Bahana Sekuritas", "Stockbit", "Bibit", "BRI Danareksa"],
+        fundamental: {
+          revGrowth: 19.6,
+          netProfitGrowth: 28.5,
+          der: 0.92,
+          eps: 22.8,
+          bvps: 272.0,
+          roe: 12.6,
+          verdict: "SEHAT • BERTUMBUH",
+          verdictCls: "status-layak",
+          summary: "Kinerja 9M26 solid dengan lonjakan laba bersih +28.5% YoY dari tarif kapal tanker. Rasio utang DER 0.92x terjaga dan valuasi PBV < 1.0x menarik untuk swing/BPJS."
+        },
+        technical: {
+          s2: 236,
+          s1: 246,
+          r1: 274,
+          r2: 284,
+          avgVol5d: 72.0,
+          maNote: "Higher-high berturut-turut; kuat di atas MA-5 (Rp248)"
+        },
+        dailyCandles: [
+          { date: "19 Nov", o: 212, h: 216, l: 210, c: 214, v: 41.0, buy: 23.0, sell: 18.0 },
+          { date: "20 Nov", o: 214, h: 220, l: 212, c: 218, v: 45.2, buy: 26.2, sell: 19.0 },
+          { date: "21 Nov", o: 218, h: 222, l: 216, c: 218, v: 48.0, buy: 25.0, sell: 23.0 },
+          { date: "24 Nov", o: 218, h: 224, l: 216, c: 220, v: 51.5, buy: 28.5, sell: 23.0 },
+          { date: "25 Nov", o: 220, h: 226, l: 218, c: 224, v: 58.0, buy: 35.0, sell: 23.0 },
+          { date: "26 Nov", o: 224, h: 232, l: 222, c: 230, v: 64.5, buy: 40.5, sell: 24.0 },
+          { date: "27 Nov", o: 230, h: 240, l: 228, c: 238, v: 71.0, buy: 46.0, sell: 25.0 },
+          { date: "30 Nov", o: 238, h: 248, l: 236, c: 246, v: 80.2, buy: 52.0, sell: 28.2 },
+          { date: "01 Des", o: 246, h: 254, l: 244, c: 250, v: 86.4, buy: 54.4, sell: 32.0 },
+          { date: "02 Des*", o: 252, h: 260, l: 250, c: 256, v: 95.0, buy: 61.8, sell: 33.2 }
+        ],
+        intradayCandles: [
+          { date: "09:00", o: 252, h: 254, l: 250, c: 252, v: 21.0, buy: 12.6, sell: 8.4 },
+          { date: "09:30", o: 252, h: 256, l: 251, c: 254, v: 19.5, buy: 12.8, sell: 6.7 },
+          { date: "10:00", o: 254, h: 260, l: 254, c: 258, v: 24.0, buy: 16.8, sell: 7.2 },
+          { date: "10:30", o: 258, h: 260, l: 255, c: 256, v: 16.5, buy: 10.2, sell: 6.3 },
+          { date: "11:00", o: 256, h: 258, l: 255, c: 256, v: 14.0, buy: 9.4, sell: 4.6 }
+        ]
+      },
+      {
+        ticker: "BUMI",
+        name: "Bumi Resources Tbk",
+        price: 149,
+        dailyPct: -0.67,
+        weeklyPct: 17.32,
+        rvol: 1.24,
+        score: 70.0,
+        status: "PANTAU / SPEC BUY",
+        entry: "149 – 149",
+        tp1: 152,
+        tp2: 156,
+        sl: 146,
+        rr: "1:2.33",
+        brokers: "BRI Danareksa, Mandiri Sekuritas, Stockbit, Bahana Sekuritas",
+        sources: ["Mandiri Sekuritas", "Stockbit", "Bahana Sekuritas", "BRI Danareksa"],
+        fundamental: {
+          revGrowth: 6.4,
+          netProfitGrowth: -4.2,
+          der: 0.45,
+          eps: 8.1,
+          bvps: 132.0,
+          roe: 6.8,
+          verdict: "MODERAT • SPEC BUY",
+          verdictCls: "status-pantau",
+          summary: "Struktur utang membaik drastis (DER 0.45x), namun laba bersih sedikit tertekan fluktuasi harga batu bara. Valuasi PER relatif tinggi (~18x), lebih cocok untuk trading momentum jangka pendek."
+        },
+        technical: {
+          s2: 141,
+          s1: 146,
+          r1: 153,
+          r2: 158,
+          avgVol5d: 720.0,
+          maNote: "Konsolidasi pasca reli; uji support psikologis Rp146–Rp149"
+        },
+        dailyCandles: [
+          { date: "19 Nov", o: 118, h: 121, l: 116, c: 120, v: 420, buy: 235, sell: 185 },
+          { date: "20 Nov", o: 120, h: 123, l: 119, c: 121, v: 450, buy: 240, sell: 210 },
+          { date: "21 Nov", o: 121, h: 124, l: 120, c: 123, v: 490, buy: 270, sell: 220 },
+          { date: "24 Nov", o: 123, h: 126, l: 122, c: 124, v: 520, buy: 285, sell: 235 },
+          { date: "25 Nov", o: 124, h: 129, l: 123, c: 127, v: 590, buy: 345, sell: 245 },
+          { date: "26 Nov", o: 127, h: 133, l: 126, c: 131, v: 640, buy: 380, sell: 260 },
+          { date: "27 Nov", o: 132, h: 142, l: 131, c: 141, v: 760, buy: 470, sell: 290 },
+          { date: "30 Nov", o: 142, h: 151, l: 140, c: 149, v: 810, buy: 490, sell: 320 },
+          { date: "01 Des", o: 149, h: 153, l: 146, c: 150, v: 800, buy: 430, sell: 370 },
+          { date: "02 Des*", o: 151, h: 153, l: 149, c: 149, v: 894, buy: 438, sell: 456 }
+        ],
+        intradayCandles: [
+          { date: "09:00", o: 151, h: 153, l: 150, c: 152, v: 210, buy: 115, sell: 95 },
+          { date: "09:30", o: 152, h: 153, l: 150, c: 150, v: 195, buy: 88, sell: 107 },
+          { date: "10:00", o: 150, h: 151, l: 149, c: 149, v: 185, buy: 82, sell: 103 },
+          { date: "10:30", o: 149, h: 151, l: 149, c: 150, v: 164, buy: 85, sell: 79 },
+          { date: "11:00", o: 150, h: 150, l: 149, c: 149, v: 140, buy: 68, sell: 72 }
+        ]
+      },
+      {
+        ticker: "SCMA",
+        name: "Surya Citra Media Tbk",
+        price: 147,
+        dailyPct: 6.52,
+        weeklyPct: 8.89,
+        rvol: 1.45,
+        score: 79.5,
+        status: "LAYAK BPJS",
+        entry: "143 – 148",
+        tp1: 152,
+        tp2: 158,
+        sl: 140,
+        rr: "1:1.57",
+        brokers: "Mandiri Sekuritas, Bahana Sekuritas, Stockbit, Bibit",
+        sources: ["Mandiri Sekuritas", "Bahana Sekuritas", "Stockbit", "Bibit"],
+        fundamental: {
+          revGrowth: 11.2,
+          netProfitGrowth: 16.8,
+          der: 0.24,
+          eps: 12.6,
+          bvps: 138.0,
+          roe: 10.4,
+          verdict: "SEHAT • UTANG RENDAH",
+          verdictCls: "status-layak",
+          summary: "Neraca sangat kuat dengan DER sangat rendah (0.24x) dan pertumbuhan laba +16.8% YoY dari iklan digital & OTT. PER ~11.7x dan PBV ~1.07x tergolong wajar (fair value)."
+        },
+        technical: {
+          s2: 136,
+          s1: 140,
+          r1: 152,
+          r2: 158,
+          avgVol5d: 57.5,
+          maNote: "Breakout dengan lonjakan volume +45% di atas rata-rata 5 hari"
+        },
+        dailyCandles: [
+          { date: "19 Nov", o: 132, h: 135, l: 131, c: 134, v: 42.0, buy: 24.0, sell: 18.0 },
+          { date: "20 Nov", o: 134, h: 136, l: 133, c: 135, v: 46.5, buy: 26.5, sell: 20.0 },
+          { date: "21 Nov", o: 135, h: 137, l: 133, c: 134, v: 44.0, buy: 21.0, sell: 23.0 },
+          { date: "24 Nov", o: 134, h: 136, l: 132, c: 135, v: 48.0, buy: 27.0, sell: 21.0 },
+          { date: "25 Nov", o: 135, h: 138, l: 134, c: 136, v: 51.2, buy: 30.2, sell: 21.0 },
+          { date: "26 Nov", o: 136, h: 139, l: 135, c: 137, v: 53.0, buy: 31.0, sell: 22.0 },
+          { date: "27 Nov", o: 137, h: 140, l: 136, c: 138, v: 55.4, buy: 33.4, sell: 22.0 },
+          { date: "30 Nov", o: 138, h: 140, l: 136, c: 137, v: 56.0, buy: 27.0, sell: 29.0 },
+          { date: "01 Des", o: 137, h: 139, l: 136, c: 138, v: 57.5, buy: 32.5, sell: 25.0 },
+          { date: "02 Des*", o: 139, h: 151, l: 138, c: 147, v: 83.4, buy: 55.8, sell: 27.6 }
+        ],
+        intradayCandles: [
+          { date: "09:00", o: 139, h: 143, l: 138, c: 142, v: 18.2, buy: 13.0, sell: 5.2 },
+          { date: "09:30", o: 142, h: 146, l: 141, c: 145, v: 19.5, buy: 13.8, sell: 5.7 },
+          { date: "10:00", o: 145, h: 151, l: 144, c: 149, v: 21.0, buy: 14.5, sell: 6.5 },
+          { date: "10:30", o: 149, h: 150, l: 146, c: 148, v: 13.5, buy: 7.8, sell: 5.7 },
+          { date: "11:00", o: 148, h: 149, l: 146, c: 147, v: 11.2, buy: 6.7, sell: 4.5 }
+        ]
+      }
+    ];
+
+    let activeFilter = "ALL";
+    let activeSource = "ALL";
+    let selectedTicker = "TOBA";
+    let activeTf = "daily";
+    let candleHitboxes = [];
+    let bsHitboxes = [];
+
+    const fmtRp = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+    const fmtPct = (n) => (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
+
+    function setSource(src) {
+      activeSource = src;
+      document.getElementById("btnAllSource").classList.toggle("active", src === "ALL");
+      document.querySelectorAll(".source-card").forEach((el) => {
+        el.classList.toggle("active", el.dataset.source === src);
+      });
+      renderTable();
+    }
+
+    function getFiltered() {
+      const q = document.getElementById("searchInput").value.trim().toUpperCase();
+      const sort = document.getElementById("sortSelect").value;
+      let list = stocks.filter((s) => {
+        const matchStatus = activeFilter === "ALL" || s.status === activeFilter;
+        const matchSource = activeSource === "ALL" || (s.sources && s.sources.includes(activeSource));
+        const matchQ = !q || s.ticker.includes(q) || s.name.toUpperCase().includes(q);
+        return matchStatus && matchSource && matchQ;
+      });
+      if (sort === "score") list.sort((a, b) => b.score - a.score);
+      if (sort === "price_asc") list.sort((a, b) => a.price - b.price);
+      if (sort === "upside") list.sort((a, b) => ((b.tp2 - b.price) / b.price) - ((a.tp2 - a.price) / a.price));
+      return list;
+    }
+
+    function buildCatatan(s) {
+      const prevClose = s.dailyCandles[s.dailyCandles.length - 2].c;
+      const today = s.dailyCandles[s.dailyCandles.length - 1];
+      const low = Math.min(...s.intradayCandles.map((c) => c.l), today.l);
+      const high = Math.max(...s.intradayCandles.map((c) => c.h), today.h);
+      const totalFlow = Math.max(0.1, today.buy + today.sell);
+      const buyPct = Math.round((today.buy / totalFlow) * 100);
+      const sellPct = 100 - buyPct;
+
+      const pagiArah = s.dailyPct > 0.3 ? "Naik" : s.dailyPct < -0.3 ? "Turun" : "Datar";
+      const pagiText = `<strong>Pagi (${pagiArah}):</strong> Buka ${fmtRp(today.o)} (prev ${fmtRp(prevClose)}), rentang ${fmtRp(low)}–${fmtRp(high)}, kini ${fmtRp(s.price)} (${fmtPct(s.dailyPct)}).`;
+
+      let badgeCls = "note-flat";
+      let badgeLabel = "SORE: KONSOLIDASI";
+      let soreText = "";
+
+      if (s.price >= s.tp1) {
+        badgeCls = "note-up";
+        badgeLabel = "SORE: NAIK (TEMBUS TP1)";
+        soreText = `Sudah capai TP1 (${fmtRp(s.tp1)}); berpeluang lanjut naik ke TP2 (${fmtRp(s.tp2)}) atau rawan profit taking jelang penutupan.`;
+      } else if (s.price <= s.sl) {
+        badgeCls = "note-down";
+        badgeLabel = "SORE: TURUN (TEMBUS SL)";
+        soreText = `Menembus SL (${fmtRp(s.sl)}) dengan tekanan jual ${sellPct}%; berisiko lanjut turun hingga sore.`;
+      } else if (s.dailyPct > 0 && buyPct >= 52) {
+        badgeCls = "note-up";
+        badgeLabel = "SORE: POTENSI NAIK";
+        soreText = `Dominasi beli ${buyPct}% & RVOL ${s.rvol.toFixed(2)}x; tren pagi positif berpeluang lanjut naik ke ${fmtRp(s.tp1)}–${fmtRp(s.tp2)} (jaga SL ${fmtRp(s.sl)}).`;
+      } else if (s.dailyPct < 0 || buyPct < 50) {
+        badgeCls = "note-down";
+        badgeLabel = "SORE: RAWAN TURUN";
+        soreText = `Tekanan jual lebih besar (${sellPct}% sell); harga melemah & rawan turun ke SL ${fmtRp(s.sl)} jika gagal balik di atas ${fmtRp(today.o)}.`;
+      } else {
+        soreText = `Bergerak terbatas di area beli ${s.entry}; arah sore menunggu dorongan volume ke TP1 (${fmtRp(s.tp1)}) atau turun ke SL (${fmtRp(s.sl)}).`;
+      }
+
+      return `<span class="note-badge ${badgeCls}">${badgeLabel}</span><div>${pagiText}</div><div style="color:var(--muted);margin-top:2px">${soreText}</div>`;
+    }
+
+    function renderTable() {
+      const list = getFiltered();
+      const tableBody = document.getElementById("tableBody");
+      tableBody.innerHTML = list.map((s) => {
+        const isLayak = s.status === "LAYAK BPJS";
+        const isSel = s.ticker === selectedTicker;
+        const srcBadges = (s.sources || []).map((src) => `<span class="source-pill">${src}</span>`).join("");
+        return `
+          <tr class="${isSel ? "selected-row" : ""}" onclick="selectTicker('${s.ticker}')">
+            <td><strong class="c-blue">${s.ticker}</strong></td>
+            <td>${s.name}</td>
+            <td><strong>${fmtRp(s.price)}</strong></td>
+            <td class="${s.dailyPct >= 0 ? "chg-pos" : "chg-neg"}">${fmtPct(s.dailyPct)}</td>
+            <td class="chg-pos">${fmtPct(s.weeklyPct)}</td>
+            <td>${s.rvol.toFixed(2)}x</td>
+            <td><strong>${s.score}</strong></td>
+            <td><span class="status-pill ${isLayak ? "status-layak" : "status-pantau"}">${s.status}</span></td>
+            <td>${s.entry}</td>
+            <td class="c-green">${s.tp1} / ${s.tp2}</td>
+            <td class="c-red">${s.sl}</td>
+            <td>${s.rr}</td>
+            <td>${srcBadges}</td>
+            <td class="note-cell">${buildCatatan(s)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="14" style="color:var(--muted);text-align:center">Tidak ada saham yang cocok.</td></tr>`;
+    }
+
+    function renderTabs() {
+      document.getElementById("tickerTabs").innerHTML = stocks.map((s) => `
+        <button class="btn-ticker ${s.ticker === selectedTicker ? "active" : ""}" onclick="selectTicker('${s.ticker}')">
+          ${s.ticker} (${fmtRp(s.price)})
+        </button>
+      `).join("");
+    }
+
+    function selectTicker(ticker) {
+      selectedTicker = ticker;
+      renderTable();
+      renderTabs();
+      drawCandlestickChart();
+      drawBuySellChart();
+      renderFundamentalAnalysis();
+      renderTechnicalAnalysis();
+    }
+
+    function renderFundamentalAnalysis() {
+      const s = stocks.find((x) => x.ticker === selectedTicker) || stocks[0];
+      const f = s.fundamental;
+      const per = s.price / f.eps;
+      const pbv = s.price / f.bvps;
+
+      document.getElementById("fundTitleTicker").textContent = `${s.ticker} (${s.name})`;
+      const badge = document.getElementById("fundStatusBadge");
+      badge.textContent = f.verdict;
+      badge.className = `status-pill ${f.verdictCls}`;
+
+      document.getElementById("fundMetricsGrid").innerHTML = `
+        <div class="metric-box">
+          <div class="metric-label">Pertumbuhan Pendapatan</div>
+          <div class="metric-val ${f.revGrowth >= 0 ? "c-green" : "c-red"}">${f.revGrowth >= 0 ? "+" : ""}${f.revGrowth.toFixed(1)}%</div>
+          <div class="metric-sub">YoY (Laporan Keuangan)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Pertumbuhan Laba Bersih</div>
+          <div class="metric-val ${f.netProfitGrowth >= 0 ? "c-green" : "c-red"}">${f.netProfitGrowth >= 0 ? "+" : ""}${f.netProfitGrowth.toFixed(1)}%</div>
+          <div class="metric-sub">YoY • ROE ${f.roe.toFixed(1)}%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Utang / Ekuitas (DER)</div>
+          <div class="metric-val ${f.der <= 1.0 ? "c-green" : "c-red"}">${f.der.toFixed(2)}x</div>
+          <div class="metric-sub">${f.der <= 1.0 ? "Sehat (Utang < Ekuitas)" : "Perlu Waspada Utang"}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Valuasi PER</div>
+          <div class="metric-val ${per <= 15 ? "c-green" : "c-blue"}">${per.toFixed(1)}x</div>
+          <div class="metric-sub">EPS Rp${f.eps.toFixed(1)} (${per <= 15 ? "Murah/Wajar" : "Premium"})</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Valuasi PBV</div>
+          <div class="metric-val ${pbv <= 1.2 ? "c-green" : "c-blue"}">${pbv.toFixed(2)}x</div>
+          <div class="metric-sub">BVPS ${fmtRp(f.bvps)} (${pbv < 1 ? "Undervalued" : "Fair Value"})</div>
+        </div>
+      `;
+
+      document.getElementById("fundInsightBox").innerHTML = `
+        <strong class="c-blue">Kesimpulan Apa yang Dibeli (${s.ticker}):</strong> ${f.summary}
+      `;
+
+      document.getElementById("fundCompareBody").innerHTML = stocks.map((item) => {
+        const fi = item.fundamental;
+        const pPer = (item.price / fi.eps).toFixed(1);
+        const pPbv = (item.price / fi.bvps).toFixed(2);
+        const isSel = item.ticker === selectedTicker;
+        return `
+          <tr class="${isSel ? "selected-row" : ""}" onclick="selectTicker('${item.ticker}')">
+            <td><strong class="c-blue">${item.ticker}</strong></td>
+            <td class="${fi.revGrowth >= 0 ? "c-green" : "c-red"}">${fi.revGrowth >= 0 ? "+" : ""}${fi.revGrowth.toFixed(1)}%</td>
+            <td class="${fi.netProfitGrowth >= 0 ? "c-green" : "c-red"}">${fi.netProfitGrowth >= 0 ? "+" : ""}${fi.netProfitGrowth.toFixed(1)}%</td>
+            <td>${fi.der.toFixed(2)}x</td>
+            <td>${pPer}x</td>
+            <td>${pPbv}x</td>
+            <td><span class="status-pill ${fi.verdictCls}" style="font-size:10px;padding:2px 7px">${fi.verdict}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTechnicalAnalysis() {
+      const s = stocks.find((x) => x.ticker === selectedTicker) || stocks[0];
+      const t = s.technical;
+      const candles = s.dailyCandles;
+      const firstC = candles[0].c;
+      const lastC = candles[candles.length - 1].c;
+      const ma5 = candles.slice(-5).reduce((a, c) => a + c.c, 0) / 5;
+      const todayVol = candles[candles.length - 1].v;
+
+      let trend = "SIDEWAYS";
+      let trendCls = "status-pantau";
+      if (lastC > firstC * 1.03 && s.price >= ma5 * 0.995) {
+        trend = "UPTREND (BULLISH)";
+        trendCls = "status-layak";
+      } else if (lastC < firstC * 0.97 && s.price < ma5) {
+        trend = "DOWNTREND (BEARISH)";
+        trendCls = "status-pantau";
+      }
+
+      document.getElementById("techTitleTicker").textContent = `${s.ticker} (${fmtRp(s.price)})`;
+      const tBadge = document.getElementById("techTrendBadge");
+      tBadge.textContent = trend;
+      tBadge.className = `status-pill ${trendCls}`;
+
+      const volPct = ((todayVol / t.avgVol5d) - 1) * 100;
+      document.getElementById("techMetricsGrid").innerHTML = `
+        <div class="metric-box">
+          <div class="metric-label">Arah Tren (10D &amp; MA5)</div>
+          <div class="metric-val ${trend.includes("UPTREND") ? "c-green" : "c-blue"}" style="font-size:15px">${trend}</div>
+          <div class="metric-sub">MA-5: ${fmtRp(ma5)}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Area Support (Batas Bawah)</div>
+          <div class="metric-val c-green">${fmtRp(t.s1)} / ${fmtRp(t.s2)}</div>
+          <div class="metric-sub">S1 terdekat • S2 kuat</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Area Resistance (Batas Atas)</div>
+          <div class="metric-val c-red">${fmtRp(t.r1)} / ${fmtRp(t.r2)}</div>
+          <div class="metric-sub">R1 target • R2 breakout</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Volume Transaksi</div>
+          <div class="metric-val ${volPct >= 15 ? "c-green" : "c-blue"}">${todayVol.toFixed(1)}M</div>
+          <div class="metric-sub">RVOL ${s.rvol.toFixed(2)}x (${volPct >= 0 ? "+" : ""}${volPct.toFixed(0)}% vs Avg 5D)</div>
+        </div>
+      `;
+
+      const rangeSpan = Math.max(1, t.r1 - t.s1);
+      const posPct = Math.max(4, Math.min(96, ((s.price - t.s1) / rangeSpan) * 100));
+      document.getElementById("srSupportLabel").textContent = `Support S1: ${fmtRp(t.s1)}`;
+      document.getElementById("srLiveLabel").textContent = `Live: ${fmtRp(s.price)}`;
+      document.getElementById("srResistLabel").textContent = `Resistance R1: ${fmtRp(t.r1)}`;
+      document.getElementById("srMarker").style.left = `${posPct}%`;
+
+      let zoneDesc = "Area Netral (Tengah Rentang)";
+      let actionGuide = "";
+      if (s.price <= t.s1 * 1.015) {
+        zoneDesc = "Dekat Support (Area Beli Ideal)";
+        actionGuide = `<strong class="c-green">Sinyal Kapan Beli:</strong> Harga berada dekat Support S1 (${fmtRp(t.s1)}) dengan RVOL ${s.rvol.toFixed(2)}x. Ideal untuk <em>Buy on Weakness</em> di ${s.entry} dengan SL ketat di bawah ${fmtRp(s.sl)}.`;
+      } else if (s.price >= t.r1 * 0.985) {
+        zoneDesc = "Dekat Resistance (Area Jual / TP)";
+        actionGuide = `<strong class="c-red">Sinyal Kapan Jual:</strong> Harga mendekati/menguji Resistance R1 (${fmtRp(t.r1)}). Pertimbangkan ambil profit bertahap (TP1/TP2: ${fmtRp(t.r1)}–${fmtRp(t.r2)}) kecuali tembus disertai lonjakan volume besar.`;
+      } else {
+        actionGuide = `<strong class="c-blue">Sinyal Kapan Beli &amp; Jual:</strong> Pantau pullback ke area beli ${s.entry} atau tunggu konfirmasi breakout di atas ${fmtRp(s.price)} dengan volume tinggi. Target jual bertahap di Resistance ${fmtRp(t.r1)}–${fmtRp(t.r2)}, jaga batas bawah di ${fmtRp(s.sl)}.`;
+      }
+      document.getElementById("srZoneHint").innerHTML = `<span>Posisi: <strong style="color:var(--text)">${zoneDesc}</strong></span><span>${t.maNote}</span>`;
+      document.getElementById("techInsightBox").innerHTML = `${actionGuide}`;
+    }
+
+    function setTimeframe(tf) {
+      activeTf = tf;
+      document.querySelectorAll(".btn-tf").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tf === tf);
+      });
+      drawCandlestickChart();
+      drawBuySellChart();
+    }
+
+    function drawCandlestickChart() {
+      const stock = stocks.find((s) => s.ticker === selectedTicker) || stocks[0];
+      const candles = activeTf === "daily" ? stock.dailyCandles : stock.intradayCandles;
+
+      document.getElementById("chartTitleTicker").textContent = `${stock.ticker} (${activeTf === "daily" ? "Harian 10D" : "Intraday Pagi"})`;
+      document.getElementById("chartMeta").innerHTML = `
+        <div><span>Harga:</span> <strong>${fmtRp(stock.price)}</strong></div>
+        <div><span>Skor:</span> <strong class="c-green">${stock.score}</strong></div>
+        <div><span>Beli:</span> <strong class="c-blue">${stock.entry}</strong></div>
+        <div><span>TP1/TP2:</span> <strong class="c-green">${stock.tp1}/${stock.tp2}</strong></div>
+        <div><span>SL:</span> <strong class="c-red">${stock.sl}</strong></div>
+      `;
+
+      const canvas = document.getElementById("candleCanvas");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 46, padR = 66, padT = 18, padB = 30;
+      const priceH = (H - padT - padB) * 0.74;
+      const volTop = padT + priceH + 12;
+      const volH = (H - padT - padB) * 0.20;
+      const chartW = W - padL - padR;
+
+      const allPrices = candles.flatMap((c) => [c.h, c.l]).concat([stock.tp2, stock.sl]);
+      const minP = Math.min(...allPrices) * 0.988;
+      const maxP = Math.max(...allPrices) * 1.012;
+      const maxV = Math.max(...candles.map((c) => c.v)) * 1.15;
+      const yOf = (p) => padT + ((maxP - p) / (maxP - minP)) * priceH;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.font = "10.5px Segoe UI, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      for (let i = 0; i <= 4; i++) {
+        const p = minP + ((maxP - minP) * i) / 4;
+        const y = yOf(p);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(Math.round(p).toString(), 6, y + 4);
+      }
+
+      [
+        { label: `TP2 ${stock.tp2}`, price: stock.tp2, color: "#10b981" },
+        { label: `TP1 ${stock.tp1}`, price: stock.tp1, color: "#38bdf8" },
+        { label: `SL ${stock.sl}`, price: stock.sl, color: "#ef4444" }
+      ].forEach((g) => {
+        const y = yOf(g.price);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = g.color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = g.color;
+        ctx.font = "bold 10.5px Segoe UI, sans-serif";
+        ctx.fillText(g.label, W - padR + 5, y + 4);
+      });
+
+      const step = chartW / candles.length;
+      const bodyW = Math.min(26, Math.max(10, step * 0.48));
+      candleHitboxes = [];
+
+      candles.forEach((c, idx) => {
+        const cx = padL + step * idx + step / 2;
+        const isBull = c.c >= c.o;
+        const color = isBull ? "#10b981" : "#ef4444";
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx, yOf(c.h));
+        ctx.lineTo(cx, yOf(c.l));
+        ctx.stroke();
+
+        const yOpen = yOf(c.o), yClose = yOf(c.c);
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - bodyW / 2, Math.min(yOpen, yClose), bodyW, Math.max(3, Math.abs(yClose - yOpen)));
+
+        const vh = (c.v / maxV) * volH;
+        ctx.fillStyle = isBull ? "rgba(16, 185, 129, 0.35)" : "rgba(239, 68, 68, 0.35)";
+        ctx.fillRect(cx - bodyW / 2, volTop + volH - vh, bodyW, vh);
+
+        if (candles.length <= 6 || idx % 2 === 0 || idx === candles.length - 1) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(c.date, cx, H - 8);
+          ctx.textAlign = "left";
+        }
+
+        candleHitboxes.push({ x1: cx - step / 2, x2: cx + step / 2, candle: c });
+      });
+    }
+
+    function drawBuySellChart() {
+      const stock = stocks.find((s) => s.ticker === selectedTicker) || stocks[0];
+      const candles = activeTf === "daily" ? stock.dailyCandles : stock.intradayCandles;
+
+      document.getElementById("bsTitleTicker").textContent = `${stock.ticker} (${activeTf === "daily" ? "Harian" : "Intraday"})`;
+
+      const totalBuy = candles.reduce((acc, c) => acc + c.buy, 0);
+      const totalSell = candles.reduce((acc, c) => acc + c.sell, 0);
+      const total = totalBuy + totalSell || 1;
+      const buyPct = Math.round((totalBuy / total) * 100);
+      const sellPct = 100 - buyPct;
+      const net = totalBuy - totalSell;
+
+      document.getElementById("domBuyLabel").textContent = `Beli (HAKA): ${buyPct}%`;
+      document.getElementById("domSellLabel").textContent = `Jual (HAKI): ${sellPct}%`;
+      document.getElementById("domNetLabel").innerHTML = `Net: <span class="${net >= 0 ? "c-green" : "c-red"}">${net >= 0 ? "+" : ""}${net.toFixed(1)}M</span>`;
+      document.getElementById("domBuyBar").style.width = `${buyPct}%`;
+
+      const canvas = document.getElementById("buySellCanvas");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 42, padR = 14, padT = 18, padB = 30;
+      const chartH = H - padT - padB;
+      const chartW = W - padL - padR;
+
+      const maxBar = Math.max(...candles.flatMap((c) => [c.buy, c.sell])) * 1.15;
+      const yOf = (v) => padT + chartH - (v / maxBar) * chartH;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.font = "10.5px Segoe UI, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxBar * i) / 4;
+        const y = yOf(v);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(v.toFixed(0) + "M", 4, y + 4);
+      }
+
+      const step = chartW / candles.length;
+      const barW = Math.min(16, Math.max(6, step * 0.34));
+      bsHitboxes = [];
+
+      candles.forEach((c, idx) => {
+        const cx = padL + step * idx + step / 2;
+        const buyH = (c.buy / maxBar) * chartH;
+        const sellH = (c.sell / maxBar) * chartH;
+
+        // Buy bar (left)
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(cx - barW - 1, padT + chartH - buyH, barW, buyH);
+
+        // Sell bar (right)
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(cx + 1, padT + chartH - sellH, barW, sellH);
+
+        if (candles.length <= 6 || idx % 2 === 0 || idx === candles.length - 1) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(c.date, cx, H - 8);
+          ctx.textAlign = "left";
+        }
+
+        bsHitboxes.push({ x1: cx - step / 2, x2: cx + step / 2, candle: c });
+      });
+    }
+
+    // Tooltips
+    const candleCanvas = document.getElementById("candleCanvas");
+    const candleTip = document.getElementById("chartTooltip");
+    candleCanvas.addEventListener("mousemove", (e) => {
+      const rect = candleCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const hit = candleHitboxes.find((b) => mx >= b.x1 && mx <= b.x2);
+      if (!hit) { candleTip.style.display = "none"; return; }
+      const c = hit.candle;
+      candleTip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px;color:${c.c >= c.o ? "#10b981" : "#ef4444"}">${selectedTicker} • ${c.date}</div>
+        <div>Open: <strong>${fmtRp(c.o)}</strong></div>
+        <div>High: <strong>${fmtRp(c.h)}</strong></div>
+        <div>Low: <strong>${fmtRp(c.l)}</strong></div>
+        <div>Close: <strong>${fmtRp(c.c)}</strong></div>
+        <div>Vol: <strong>${c.v}M</strong></div>
+      `;
+      candleTip.style.display = "block";
+      candleTip.style.left = Math.min(rect.width - 175, Math.max(8, mx + 12)) + "px";
+      candleTip.style.top = Math.max(8, my - 20) + "px";
+    });
+    candleCanvas.addEventListener("mouseleave", () => candleTip.style.display = "none");
+
+    const bsCanvas = document.getElementById("buySellCanvas");
+    const bsTip = document.getElementById("bsTooltip");
+    bsCanvas.addEventListener("mousemove", (e) => {
+      const rect = bsCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const hit = bsHitboxes.find((b) => mx >= b.x1 && mx <= b.x2);
+      if (!hit) { bsTip.style.display = "none"; return; }
+      const c = hit.candle;
+      const net = c.buy - c.sell;
+      bsTip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px">${selectedTicker} • ${c.date}</div>
+        <div class="c-green">Beli: ${c.buy}M</div>
+        <div class="c-red">Jual: ${c.sell}M</div>
+        <div>Net: <strong class="${net >= 0 ? "c-green" : "c-red"}">${net >= 0 ? "+" : ""}${net.toFixed(1)}M</strong></div>
+      `;
+      bsTip.style.display = "block";
+      bsTip.style.left = Math.min(rect.width - 165, Math.max(8, mx + 12)) + "px";
+      bsTip.style.top = Math.max(8, my - 20) + "px";
+    });
+    bsCanvas.addEventListener("mouseleave", () => bsTip.style.display = "none");
+
+    function updateSim() {
+      const ticker = document.getElementById("simTicker").value;
+      const lots = Math.max(1, parseInt(document.getElementById("simLots").value || "1", 10));
+      const s = stocks.find((x) => x.ticker === ticker) || stocks[0];
+      const shares = lots * 100;
+      const modal = shares * s.price;
+      const profitTp1 = shares * (s.tp1 - s.price);
+      const profitTp2 = shares * (s.tp2 - s.price);
+      const lossSl = shares * (s.sl - s.price);
+      document.getElementById("simResult").innerHTML = `
+        <div><span style="color:var(--muted)">Modal Beli (${lots} lot):</span> <strong>${fmtRp(modal)}</strong></div>
+        <div><span style="color:var(--muted)">Estimasi Cuan TP1:</span> <strong class="c-green">+${fmtRp(profitTp1)} (+${((s.tp1-s.price)/s.price*100).toFixed(2)}%)</strong></div>
+        <div><span style="color:var(--muted)">Estimasi Cuan TP2:</span> <strong class="c-green">+${fmtRp(profitTp2)} (+${((s.tp2-s.price)/s.price*100).toFixed(2)}%)</strong></div>
+        <div><span style="color:var(--muted)">Risiko Cutloss SL:</span> <strong class="c-red">${fmtRp(lossSl)} (${((s.sl-s.price)/s.price*100).toFixed(2)}%)</strong></div>
+      `;
+    }
+
+    document.querySelectorAll(".btn-filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-filter").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderTable();
+      });
+    });
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("sortSelect").addEventListener("change", renderTable);
+
+    const simSelect = document.getElementById("simTicker");
+    simSelect.innerHTML = stocks.map((s) => `<option value="${s.ticker}">${s.ticker} (${fmtRp(s.price)})</option>`).join("");
+    simSelect.addEventListener("change", updateSim);
+    document.getElementById("simLots").addEventListener("input", updateSim);
+
+    window.addEventListener("resize", () => {
+      drawCandlestickChart();
+      drawBuySellChart();
+    });
+
+    // -----------------------------------------------------------------------
+    // REAL-TIME UPDATE TIAP 30 DETIK & SISTEM ALARM PORTOFOLIO
+    // -----------------------------------------------------------------------
+    const UPDATE_INTERVAL_SEC = 30;
+    let liveEnabled = true;
+    let soundEnabled = true;
+    let countdownSec = UPDATE_INTERVAL_SEC;
+    let audioCtx = null;
+
+    const STORAGE_KEY = "bpjs_portfolio_positions_v1";
+    let positions = [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      positions = saved ? JSON.parse(saved) : [
+        { id: 1, ticker: "TOBA", buyPrice: 396, lots: 50, tp: 412, sl: 382, lastAlert: "" }
+      ];
+    } catch (_) {
+      positions = [{ id: 1, ticker: "TOBA", buyPrice: 396, lots: 50, tp: 412, sl: 382, lastAlert: "" }];
+    }
+
+    function savePositions() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(positions)); } catch (_) {}
+    }
+
+    function roundIdxTick(price) {
+      const tick = price < 200 ? 1 : price < 500 ? 2 : 5;
+      return Math.round(price / tick) * tick;
+    }
+
+    function initBuyForm() {
+      const sel = document.getElementById("buyTicker");
+      sel.innerHTML = stocks.map((s) => `<option value="${s.ticker}">${s.ticker} (${fmtRp(s.price)})</option>`).join("");
+      prefillBuyLevels();
+    }
+
+    function prefillBuyLevels() {
+      const t = document.getElementById("buyTicker").value;
+      const s = stocks.find((x) => x.ticker === t) || stocks[0];
+      document.getElementById("buyPrice").value = s.price;
+      document.getElementById("buyTp").value = s.tp1;
+      document.getElementById("buySl").value = s.sl;
+    }
+
+    function addPosition() {
+      const ticker = document.getElementById("buyTicker").value;
+      const buyPrice = parseInt(document.getElementById("buyPrice").value || "0", 10);
+      const lots = parseInt(document.getElementById("buyLots").value || "1", 10);
+      const tp = parseInt(document.getElementById("buyTp").value || "0", 10);
+      const sl = parseInt(document.getElementById("buySl").value || "0", 10);
+      if (!buyPrice || !lots) return;
+      positions.push({ id: Date.now(), ticker, buyPrice, lots, tp, sl, lastAlert: "" });
+      savePositions();
+      renderPortfolio(true);
+    }
+
+    function removePosition(id) {
+      positions = positions.filter((p) => p.id !== id);
+      savePositions();
+      renderPortfolio(false);
+    }
+
+    function playAlarmSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const freqs = type === "sl" ? [440, 330, 440] : [660, 880, 1046];
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === "sl" ? "sawtooth" : "sine";
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.18 + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.18);
+          osc.stop(audioCtx.currentTime + i * 0.18 + 0.16);
+        });
+      } catch (_) {}
+    }
+
+    function testAlarmSound() {
+      playAlarmSound("tp");
+      logAlarm("INFO", "Tes suara alarm berhasil dijalankan.");
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btnSoundToggle").textContent = `Suara Alarm: ${soundEnabled ? "ON" : "OFF"}`;
+    }
+
+    function toggleLive() {
+      liveEnabled = !liveEnabled;
+      document.getElementById("btnToggleLive").textContent = liveEnabled ? "Jeda Auto-Update" : "Lanjutkan Auto-Update";
+      document.getElementById("liveDot").classList.toggle("paused", !liveEnabled);
+    }
+
+    function requestNotifyPermission() {
+      if ("Notification" in window) {
+        Notification.requestPermission().then((res) => {
+          logAlarm("INFO", `Izin notifikasi browser: ${res}`);
+        });
+      }
+    }
+
+    function logAlarm(level, msg) {
+      const box = document.getElementById("alarmLog");
+      const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
+      const col = level === "SL" ? "#ef4444" : level === "TP" ? "#10b981" : "#38bdf8";
+      const row = document.createElement("div");
+      row.innerHTML = `<strong style="color:${col}">[${now} WIB]</strong> ${msg}`;
+      box.prepend(row);
+    }
+
+    function showBanner(msg, isProfit) {
+      const b = document.getElementById("alarmBanner");
+      document.getElementById("alarmBannerText").textContent = msg;
+      b.classList.toggle("profit", isProfit);
+      b.classList.add("show");
+    }
+
+    function dismissBanner() {
+      document.getElementById("alarmBanner").classList.remove("show");
+    }
+
+    function evaluateRecommendation(pos, s) {
+      const live = s.price;
+      if (pos.sl && live <= pos.sl) {
+        return {
+          code: "SL",
+          badge: "CUT LOSS (SENTUH SL)",
+          cls: "c-red",
+          rec: "Segera jual untuk batasi risiko sesuai disiplin BPJS.",
+          alertKey: `SL_${live}`
+        };
+      }
+      if (live >= s.tp2) {
+        return {
+          code: "TP",
+          badge: "TARGET TP2 TERCAPAI",
+          cls: "c-green",
+          rec: "Jual seluruh posisi / pasang trailing stop ketat!",
+          alertKey: `TP2_${live}`
+        };
+      }
+      if (pos.tp && live >= pos.tp) {
+        return {
+          code: "TP",
+          badge: "TAKE PROFIT (TP1)",
+          cls: "c-green",
+          rec: "Ambil profit 50% posisi & geser Stop Loss ke harga beli (BEP).",
+          alertKey: `TP1_${live}`
+        };
+      }
+      if (live > pos.buyPrice) {
+        return {
+          code: "HOLD",
+          badge: "HOLD / CUAN BERJALAN",
+          cls: "c-blue",
+          rec: "Tahan posisi; pantau kekuatan beli menuju Sesi II (15:30 WIB).",
+          alertKey: ""
+        };
+      }
+      return {
+        code: "WAIT",
+        badge: "PANTAU SUPPORT",
+        cls: "",
+        rec: `Jaga disiplin SL di ${fmtRp(pos.sl)}; jangan average down jika jebol.`,
+        alertKey: ""
+      };
+    }
+
+    function renderPortfolio(triggerAlarms) {
+      const tbody = document.getElementById("portfolioBody");
+      if (!positions.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted)">Belum ada saham dibeli. Tambahkan posisi di atas untuk mengaktifkan rekomendasi &amp; alarm.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = positions.map((pos) => {
+        const s = stocks.find((x) => x.ticker === pos.ticker) || stocks[0];
+        const live = s.price;
+        const shares = pos.lots * 100;
+        const plRp = (live - pos.buyPrice) * shares;
+        const plPct = ((live - pos.buyPrice) / pos.buyPrice) * 100;
+        const ev = evaluateRecommendation(pos, s);
+
+        if (triggerAlarms && ev.alertKey && pos.lastAlert !== ev.alertKey) {
+          pos.lastAlert = ev.alertKey;
+          savePositions();
+          const msg = `ALARM ${pos.ticker}: ${ev.badge} di ${fmtRp(live)} — ${ev.rec}`;
+          playAlarmSound(ev.code === "SL" ? "sl" : "tp");
+          showBanner(msg, ev.code === "TP");
+          logAlarm(ev.code, msg);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(`IDX BPJS Alarm: ${pos.ticker}`, { body: msg });
+          }
+        }
+
+        return `
+          <tr>
+            <td><strong class="c-blue">${pos.ticker}</strong></td>
+            <td>${pos.lots}</td>
+            <td>${fmtRp(pos.buyPrice)}</td>
+            <td><strong>${fmtRp(live)}</strong></td>
+            <td class="${plRp >= 0 ? "c-green" : "c-red"}">${plRp >= 0 ? "+" : ""}${fmtRp(plRp)} (${plPct >= 0 ? "+" : ""}${plPct.toFixed(2)}%)</td>
+            <td><span class="c-green">${fmtRp(pos.tp)}</span> / <span class="c-red">${fmtRp(pos.sl)}</span></td>
+            <td><strong class="${ev.cls}">${ev.badge}</strong><br><span style="font-size:11.5px;color:var(--muted)">${ev.rec}</span></td>
+            <td><button class="btn-sm danger" onclick="removePosition(${pos.id})">Hapus</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function triggerTick(manual = false) {
+      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      stocks.forEach((s) => {
+        const tick = s.price < 200 ? 1 : s.price < 500 ? 2 : 5;
+        const deltaTicks = Math.floor(Math.random() * 5) - 2; // -2..+2 fraksi tick BEI
+        const nextPrice = Math.max(100, Math.min(500, roundIdxTick(s.price + deltaTicks * tick)));
+        const prevClose = s.dailyCandles[s.dailyCandles.length - 2].c;
+
+        s.price = nextPrice;
+        s.dailyPct = ((nextPrice - prevClose) / prevClose) * 100;
+
+        // Update lilin harian terakhir & intraday terakhir
+        const lastD = s.dailyCandles[s.dailyCandles.length - 1];
+        lastD.c = nextPrice;
+        lastD.h = Math.max(lastD.h, nextPrice);
+        lastD.l = Math.min(lastD.l, nextPrice);
+        const addBuy = +(Math.random() * 1.4).toFixed(1);
+        const addSell = +(Math.random() * 1.1).toFixed(1);
+        lastD.buy = +(lastD.buy + addBuy).toFixed(1);
+        lastD.sell = +(lastD.sell + addSell).toFixed(1);
+        lastD.v = +(lastD.buy + lastD.sell).toFixed(1);
+
+        const lastI = s.intradayCandles[s.intradayCandles.length - 1];
+        lastI.c = nextPrice;
+        lastI.h = Math.max(lastI.h, nextPrice);
+        lastI.l = Math.min(lastI.l, nextPrice);
+        lastI.buy = +(lastI.buy + addBuy).toFixed(1);
+        lastI.sell = +(lastI.sell + addSell).toFixed(1);
+        lastI.v = +(lastI.buy + lastI.sell).toFixed(1);
+      });
+
+      countdownSec = UPDATE_INTERVAL_SEC;
+      document.getElementById("lastUpdateText").textContent = `(Terakhir diperbarui: ${nowStr} WIB${manual ? " • manual" : ""})`;
+      renderTable();
+      renderTabs();
+      drawCandlestickChart();
+      drawBuySellChart();
+      renderFundamentalAnalysis();
+      renderTechnicalAnalysis();
+      updateSim();
+      renderPortfolio(true);
+    }
+
+    setInterval(() => {
+      const clock = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      document.getElementById("clockWib").textContent = `Rabu, 2 Desember 2026 • ${clock} WIB`;
+      if (!liveEnabled) return;
+      countdownSec -= 1;
+      if (countdownSec <= 0) {
+        triggerTick(false);
+      } else {
+        document.getElementById("liveLabel").innerHTML = `Live Update Otomatis: <strong>${countdownSec} dtk</strong>`;
+      }
+    }, 1000);
+
+    initBuyForm();
+    renderTable();
+    renderTabs();
+    drawCandlestickChart();
+    drawBuySellChart();
+    renderFundamentalAnalysis();
+    renderTechnicalAnalysis();
+    updateSim();
+    renderPortfolio(false);
+
+    // =========================================================================
+    // KOMPONEN TRADINGVIEW ADVANCED REAL-TIME CHART (SAFE INJECTION & CLEANUP)
+    // =========================================================================
+    const TradingViewChartComponent = (() => {
+      const CONTAINER_ID = "tvWidgetContainer";
+      const SCRIPT_SRC = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+      let activeScript = null;
+      let activeSymbol = null;
+
+      function buildConfig(symbol) {
+        return {
+          autosize: true,
+          symbol: symbol || "NASDAQ:AAPL",
+          interval: "D",
+          timezone: "Asia/Jakarta",
+          theme: "dark",
+          style: "1",
+          locale: "id",
+          allow_symbol_change: true,
+          hide_top_toolbar: false,
+          hide_side_toolbar: false,
+          hide_volume: false,
+          withdateranges: true,
+          details: false,
+          hotlist: false,
+          calendar: false,
+          backgroundColor: "#0b1120",
+          gridColor: "rgba(43, 56, 78, 0.35)",
+          studies: [
+            {
+              id: "STD;EMA",
+              inputs: { length: 20 }
+            },
+            {
+              id: "STD;EMA",
+              inputs: { length: 50 }
+            },
+            {
+              id: "STD;RSI",
+              inputs: { length: 14 }
+            }
+          ],
+          support_host: "https://www.tradingview.com"
+        };
+      }
+
+      function cleanup() {
+        const container = document.getElementById(CONTAINER_ID);
+        if (activeScript && activeScript.parentNode) {
+          activeScript.parentNode.removeChild(activeScript);
+        }
+        activeScript = null;
+        if (container) {
+          container.innerHTML = "";
+        }
+      }
+
+      function mount(symbol = "NASDAQ:AAPL") {
+        const container = document.getElementById(CONTAINER_ID);
+        if (!container) return;
+
+        // Cegah render ganda jika simbol yang sama sudah terpasang di container
+        if (activeSymbol === symbol && container.childElementCount > 0) {
+          return;
+        }
+
+        // Proper cleanup sebelum injeksi ulang
+        cleanup();
+        activeSymbol = symbol;
+
+        const widgetDiv = document.createElement("div");
+        widgetDiv.className = "tradingview-widget-container__widget";
+        widgetDiv.style.width = "100%";
+        widgetDiv.style.height = "100%";
+        widgetDiv.style.minHeight = "600px";
+
+        const script = document.createElement("script");
+        script.type = "text/javascript";
+        script.src = SCRIPT_SRC;
+        script.async = true;
+        script.textContent = JSON.stringify(buildConfig(symbol));
+
+        container.appendChild(widgetDiv);
+        container.appendChild(script);
+        activeScript = script;
+      }
+
+      return { mount, cleanup };
+    })();
+
+    function setTradingViewSymbol(symbol) {
+      document.querySelectorAll("#tvQuickSymbols .btn-tf").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tvSymbol === symbol);
+      });
+      TradingViewChartComponent.mount(symbol);
+    }
+
+    // Inisialisasi saat halaman siap & bersihkan saat halaman ditinggalkan/di-reload
+    TradingViewChartComponent.mount("NASDAQ:AAPL");
+    window.addEventListener("pagehide", TradingViewChartComponent.cleanup);
+    window.addEventListener("beforeunload", TradingViewChartComponent.cleanup);
+  </script>
+</body>
+</html>
